@@ -8,8 +8,9 @@ scripts ADB pour nettoyer la TV (pubs, suivi, micros) et tout remettre d'origine
 *Capture réelle de l'écran de la TV : l'horloge passe derrière la montagne, la météo et la date sont en
 haut à droite, avec les boutons Google Home et centre de contrôle.*
 
-> Construit à partir de **[Clean Your TV](https://github.com/Gathin23/cleanyourtv)** (son launcher et
-> son `PROMPT.md`), adapté à la TCL 65C61K. Merci à Gathin et aux contributeurs de Clean Your TV.
+> Parti de **[Clean Your TV](https://github.com/Gathin23/cleanyourtv)**, puis adapté à la TCL 65C61K.
+> Merci à Gathin et aux contributeurs de Clean Your TV. Ce projet est listé dans leur page
+> [SHOWCASE](https://github.com/Gathin23/cleanyourtv/blob/main/SHOWCASE.md) des projets de la communauté.
 
 ## Modèle de TV
 
