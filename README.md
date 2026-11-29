@@ -8,6 +8,9 @@ scripts ADB pour nettoyer la TV (pubs, suivi, micros) et tout remettre d'origine
 *Capture réelle de l'écran de la TV : l'horloge passe derrière la montagne, la météo et la date sont en
 haut à droite, avec les boutons Google Home et centre de contrôle.*
 
+> Construit à partir de **[Clean Your TV](https://github.com/Gathin23/cleanyourtv)** (son launcher et
+> son `PROMPT.md`), adapté à la TCL 65C61K. Merci à Gathin et aux contributeurs de Clean Your TV.
+
 ## Modèle de TV
 
 | | |
@@ -40,6 +43,18 @@ et de pubs, par un écran épuré :
   et redirige YouTube officiel vers SmartTube.
 
 Le tout en Java pur, **compilé sans Gradle ni Android Studio** (aapt2 + javac + d8 + apksigner).
+
+## Permissions et réseau
+
+Zen Home ne collecte aucune donnée et n'envoie rien à un serveur à lui. Ce qu'il utilise :
+
+| Permission / accès | Pourquoi |
+|---|---|
+| `INTERNET` | Météo [Open-Meteo](https://open-meteo.com/) (coordonnées fixes dans le code, pas de géolocalisation), et le navigateur intégré (Google, Google Home) |
+| `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Ambilight : capture de l'écran, **uniquement si vous l'activez** ; les couleurs partent en UDP vers votre contrôleur WLED sur le réseau local |
+| `CHANGE_WIFI_MULTICAST_STATE` | Découverte mDNS du contrôleur WLED sur le réseau local |
+| `ACCESS_NETWORK_STATE` | Afficher l'état du réseau dans le centre de contrôle |
+| Service d'accessibilité (`RemoteKeyService`) | Garder Zen Home comme accueil (touche Accueil) et rediriger YouTube vers SmartTube ; à activer vous-même dans les paramètres |
 
 ## Nettoyage de la TV (scripts ADB)
 
@@ -203,3 +218,6 @@ zen-home/              code de l'accueil (Java, sans Gradle)
   src/tv/zen/home/     sources Java
 scripts/               outils ADB et restauration
 ```
+## Licence
+
+MIT, voir [LICENSE](LICENSE).
