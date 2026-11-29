@@ -1,9 +1,19 @@
-# TV TCL sans pub — Zen Home
+# TV TCL 65C61K sans pub — Zen Home
 
 Un accueil minimaliste et sans publicité pour les téléviseurs **TCL sous Google TV**, accompagné de
 scripts ADB pour nettoyer la TV (pubs, suivi, micros) et tout remettre d'origine si besoin.
 
-Testé sur une **TCL 65C61K** (Google TV, Android 14, 32 bits armeabi-v7a, 2,4 Go de RAM).
+## Modèle de TV
+
+| | |
+|---|---|
+| **Modèle testé** | **TCL 65C61K** (65 pouces, gamme C61K) |
+| Système | Google TV, Android 14 |
+| Processeur | ARM 32 bits (armeabi-v7a) |
+| Mémoire | 2,4 Go de RAM |
+
+Les autres TCL sous Google TV (gammes C6xK, C7xK, P7xK…) devraient fonctionner, mais seule la 65C61K
+a été testée. Les noms de certaines applis TCL peuvent varier d'un modèle à l'autre.
 
 > Projet personnel, non affilié à TCL ni à Google. Les modifications passent par ADB et sont
 > **réversibles** (`scripts/restaurer-tv.ps1`), mais vous les faites à vos risques.
@@ -45,25 +55,112 @@ Le tout en Java pur, **compilé sans Gradle ni Android Studio** (aapt2 + javac +
 | `scripts/fakewled.ps1` | Faux récepteur WLED pour tester l'Ambilight sans ruban LED |
 | `scripts/ui.ps1` | Liste les textes à l'écran ou touche un élément par son texte |
 
-## Installation
+## Procédure complète
 
-Prérequis : Windows avec PowerShell, et le **débogage ADB réseau activé** sur la TV
-(Paramètres > Système > À propos > cliquer 7 fois sur « Build Android TV OS », puis
-Options pour les développeurs > Débogage USB/réseau).
+Il faut un **PC Windows** (PowerShell) sur le **même réseau** que la TV. Comptez 30 minutes environ.
+Toutes les commandes se lancent dans PowerShell, depuis le dossier du projet.
+
+### Étape 1 — Activer le mode développeur sur la TV
+
+1. Sur la TV : **Paramètres > Système > À propos**.
+2. Descendez sur **« Build du système d'exploitation Android TV »** et cliquez dessus **7 fois**
+   jusqu'au message « Vous êtes désormais développeur ».
+3. Revenez dans **Paramètres > Système > Options pour les développeurs** et activez
+   **« Débogage USB »**. Sur la 65C61K, ADB est alors accessible par le réseau (port 5555).
+
+### Étape 2 — Installer les outils sur le PC
 
 ```powershell
 cd zen-home
-powershell -File setup-tools.ps1                 # une seule fois : JDK, SDK Android, adb dans ..\.tools
-$env:ZEN_KS_PASS = "<mot de passe de votre clé>"  # la clé de signature est créée au premier build
-.\build.ps1 -Tools ..\.tools
-. ..\scripts\tv.ps1                              # trouve la TV ; à défaut : $env:TV = "IP:5555"
-adb -s $tvAddr install -r ZenHome.apk
-adb -s $tvAddr shell appops set tv.zen.home AUTO_START allow
-adb -s $tvAddr shell appops write-settings
+powershell -File setup-tools.ps1     # une seule fois : JDK, SDK Android et adb dans ..\.tools
+$env:Path = "$(Resolve-Path ..\.tools)\pt\platform-tools;$env:Path"
+cd ..
 ```
 
-Au premier branchement, la TV demande d'autoriser le PC : choisissez « Toujours autoriser ».
-Activez ensuite **« Zen Home – touches télécommande »** dans Paramètres > Accessibilité de la TV.
+### Étape 3 — Connecter le PC à la TV
+
+```powershell
+. .\scripts\tv.ps1                   # trouve la TV par mDNS, aucune IP à saisir
+adb -s $tvAddr shell getprop ro.product.model
+```
+
+Si la TV n'est pas trouvée, indiquez son adresse (Paramètres > Réseau et Internet) :
+`$env:TV = "192.168.x.y:5555"`, puis relancez `. .\scripts\tv.ps1`.
+À la première connexion, la TV affiche **« Autoriser le débogage USB ? »** : cochez
+**« Toujours autoriser depuis cet ordinateur »** et validez.
+
+### Étape 4 — Désactiver les pubs et le suivi
+
+Les applis sont **désactivées, pas supprimées** : `scripts/restaurer-tv.ps1` les réactive.
+
+```powershell
+$pubs = 'com.tcl.messagebox', 'com.tcl.tv.tclhome_passive', 'com.tcl.waterfall.overseas',
+        'com.tcl.interactive', 'com.tcl.partnercustomizer', 'com.tcl.channelplus', 'com.tcl.esticker',
+        'com.tcl.exhibit', 'com.tcl.eva', 'android.autoinstalls.config.google.gtvpai',
+        'com.google.android.feedback', 'com.android.tv.feedbackconsent',
+        'com.google.android.tungsten.setupwraith'
+foreach ($p in $pubs) { adb -s $tvAddr shell pm disable-user --user 0 $p }
+```
+
+Ne désactivez **pas** `com.google.android.apps.tv.launcherx` (l'accueil Google) : le panneau
+Google Home en a besoin.
+
+### Étape 5 — Installer SmartTube (YouTube sans pub, facultatif)
+
+Téléchargez l'APK depuis la page officielle du projet
+[SmartTube](https://github.com/yuliskov/SmartTube/releases), puis :
+
+```powershell
+adb -s $tvAddr install -r chemin\vers\SmartTube.apk
+```
+
+Zen Home redirige alors automatiquement YouTube officiel vers SmartTube.
+
+### Étape 6 — Compiler et installer Zen Home
+
+```powershell
+cd zen-home
+$env:ZEN_KS_PASS = "<mot de passe de votre choix>"   # clé de signature créée au premier build, jamais versionnée
+.\build.ps1 -Tools ..\.tools
+adb -s $tvAddr install -r ZenHome.apk
+adb -s $tvAddr shell cmd package set-home-activity --user 0 tv.zen.home/.HomeActivity
+adb -s $tvAddr shell appops set tv.zen.home AUTO_START allow
+adb -s $tvAddr shell appops write-settings
+cd ..
+```
+
+Gardez le mot de passe : sans la même clé, les mises à jour obligent à désinstaller Zen Home.
+
+### Étape 7 — Activer le service « touches télécommande »
+
+Sur la TV : **Paramètres > Système > Accessibilité > Zen Home – touches télécommande > Activer**.
+C'est lui qui garde Zen Home comme accueil quand on appuie sur la touche Accueil. Android impose de
+l'activer à la main (réglage de sécurité).
+
+### Étape 8 — Bloquer les micros (facultatif)
+
+Liste des applis concernées : `scripts/micapps-user.txt` (adaptez-la à vos applis).
+
+```powershell
+adb -s $tvAddr push scripts\micapps-user.txt /data/local/tmp/
+adb -s $tvAddr push scripts\micoff2.sh /data/local/tmp/
+adb -s $tvAddr shell sh /data/local/tmp/micoff2.sh
+```
+
+### Étape 9 — Écran de veille noir (facultatif)
+
+```powershell
+adb -s $tvAddr shell settings put secure screensaver_components tv.zen.home/.BlackDream
+```
+
+### Tout remettre d'origine
+
+```powershell
+powershell -File scripts\restaurer-tv.ps1
+```
+
+Le script réactive les applis désactivées, remet l'accueil et l'écran de veille Google, redonne
+l'accès aux micros et désinstalle Zen Home et SmartTube.
 
 ### Mettre son propre fond d'écran
 
