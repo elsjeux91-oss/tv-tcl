@@ -3,6 +3,11 @@
 Un accueil minimaliste et sans publicité pour les téléviseurs **TCL sous Google TV**, accompagné de
 scripts ADB pour nettoyer la TV (pubs, suivi, micros) et tout remettre d'origine si besoin.
 
+![Accueil Zen Home sur la TV TCL 65C61K : grande horloge derrière la montagne, météo, et cinq tuiles (SmartTube, NeoX, Free TV, Spotify, Google)](docs/zen-home.jpg)
+
+*Capture réelle de l'écran de la TV : l'horloge passe derrière la montagne, la météo et la date sont en
+haut à droite, avec les boutons Google Home et centre de contrôle.*
+
 ## Modèle de TV
 
 | | |
