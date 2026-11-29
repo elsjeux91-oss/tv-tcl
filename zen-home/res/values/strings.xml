@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_keys_label">Zen Home – touches télécommande</string>
+    <string name="remote_keys_desc">Garde Zen Home comme accueil (touche Accueil), et fait ouvrir SmartTube (YouTube sans pub) par la touche YouTube. Ne lit aucun contenu de l\'écran.</string>
+</resources>

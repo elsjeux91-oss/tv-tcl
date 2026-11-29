@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fond de fenêtre : affiché par le système dès la toute première image.
+     L'assombrissement (haut et bas) est déjà intégré à wallpaper.jpg pour coller au calque foreground.png. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/wallpaper"
+    android:gravity="fill" />

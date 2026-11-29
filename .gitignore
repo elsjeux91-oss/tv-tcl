@@ -1,0 +1,19 @@
+# Outils téléchargés par setup-tools.ps1
+.tools/
+
+# Sorties de compilation
+build/
+*.apk
+*.apk.idsig
+*.class
+*.dex
+
+# Clé de signature (à garder hors de GitHub)
+*.keystore
+*.jks
+.env
+
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
